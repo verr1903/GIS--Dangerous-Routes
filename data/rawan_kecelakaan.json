@@ -1,0 +1,575 @@
+{
+  "type" : "FeatureCollection",
+  "features" : [
+    {
+      "type" : "Feature",
+      "id" : 0,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.43068,
+          0.56665299999999996
+        ]
+      },
+      "properties" : {
+        "FID" : 0,
+        "X" : 101.43068,
+        "Y" : 0.56665299999999996,
+        "Nama_Tempa" : "Simpang Tegal Sari",
+        "Alamat" : "Jl. Yos Sudarso 100, Limbungan Baru, Kec. Rumbai Pesisir, Kota Pekanbaru, Riau 28266",
+        "Foto" : "image/foto1.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 1,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.42986999999999,
+          0.56921500000000003
+        ]
+      },
+      "properties" : {
+        "FID" : 1,
+        "X" : 101.42986999999999,
+        "Y" : 0.56921500000000003,
+        "Nama_Tempa" : "Simpang 4 Lampu Merah Umban Sari",
+        "Alamat" : "Jl. Yos Sudarso Umban Sari, Kec. Rumbai, Kota Pekanbaru, Riau 28266",
+        "Foto" : "image/foto2.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 2,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.429168,
+          0.57520000000000004
+        ]
+      },
+      "properties" : {
+        "FID" : 2,
+        "X" : 101.429168,
+        "Y" : 0.57520000000000004,
+        "Nama_Tempa" : "Halte Rumbai",
+        "Alamat" : "Lembah Damai, Rumbai Pesisir, Pekanbaru City, Riau 28266",
+        "Foto" : "image/foto3.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 3,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.435354,
+          0.56933
+        ]
+      },
+      "properties" : {
+        "FID" : 3,
+        "X" : 101.435354,
+        "Y" : 0.56933,
+        "Nama_Tempa" : "Simpang Samping kuburan",
+        "Alamat" : "Lembah Damai, Rumbai Pesisir, Pekanbaru City, Riau 28266",
+        "Foto" : "image/foto4.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 4,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.446804,
+          0.57073300000000005
+        ]
+      },
+      "properties" : {
+        "FID" : 4,
+        "X" : 101.446804,
+        "Y" : 0.57073300000000005,
+        "Nama_Tempa" : "Bundaran Chevron",
+        "Alamat" : "Jl. Sembilang, Kec. Rumbai Pesisir, Kota Pekanbaru, Riau 28266",
+        "Foto" : "image/foto5.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 5,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.446804,
+          0.57073300000000005
+        ]
+      },
+      "properties" : {
+        "FID" : 5,
+        "X" : 101.446804,
+        "Y" : 0.57073300000000005,
+        "Nama_Tempa" : "Lampu Merah Jalan Sekolah",
+        "Alamat" : "Simpang Jalan Kayangan Pekanbaru, HC6X+6V2, Limbungan, Kec. Rumbai Pesisir, Kota Pekanbaru, Riau 28266",
+        "Foto" : "image/foto6.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 6,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.45676,
+          0.51320500000000002
+        ]
+      },
+      "properties" : {
+        "FID" : 6,
+        "X" : 101.45676,
+        "Y" : 0.51320500000000002,
+        "Nama_Tempa" : "Simpang Polda",
+        "Alamat" : "Jl. Ronggo Warsito, Cinta Raja, Kec. Sail, Kota Pekanbaru, Riau 28127",
+        "Foto" : "image/foto7.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 7,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.455195,
+          0.49540600000000001
+        ]
+      },
+      "properties" : {
+        "FID" : 7,
+        "X" : 101.455195,
+        "Y" : 0.49540600000000001,
+        "Nama_Tempa" : "Depan DPRD",
+        "Alamat" : "Jl. Jend. Sudirman, Tengkerang Sel., Kec. Bukit Raya, Kota Pekanbaru, Riau 28128",
+        "Foto" : "image/foto8.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 8,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.42442800000001,
+          0.60323400000000005
+        ]
+      },
+      "properties" : {
+        "FID" : 8,
+        "X" : 101.42442800000001,
+        "Y" : 0.60323400000000005,
+        "Nama_Tempa" : "Simpang Bingung",
+        "Alamat" : "Rumbai Bukit, Rumbai, Pekanbaru City, Riau 28265",
+        "Foto" : "image/foto9.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 9,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.45425899999999,
+          0.47139500000000001
+        ]
+      },
+      "properties" : {
+        "FID" : 9,
+        "X" : 101.45425899999999,
+        "Y" : 0.47139500000000001,
+        "Nama_Tempa" : "Simpang Bandara",
+        "Alamat" : "Pekanbaru, Simpang Tiga, Bukit Raya, Pekanbaru City, Riau 28288",
+        "Foto" : "image/foto10.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 10,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.45195,
+          0.46108900000000003
+        ]
+      },
+      "properties" : {
+        "FID" : 10,
+        "X" : 101.45195,
+        "Y" : 0.46108900000000003,
+        "Nama_Tempa" : "Simpang Pahlawan Kerja",
+        "Alamat" : "Jl. Pahlawan Kerja, Simpang Tiga, Kec. Bukit Raya, Kota Pekanbaru, Riau 28288",
+        "Foto" : "image/foto11.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 11,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.412324,
+          0.57238999999999995
+        ]
+      },
+      "properties" : {
+        "FID" : 11,
+        "X" : 101.412324,
+        "Y" : 0.57238999999999995,
+        "Nama_Tempa" : "Tikungan Palas",
+        "Alamat" : "Jl. Palas Mekar, Umban Sari, Kec. Rumbai, Kota Pekanbaru, Riau 28266",
+        "Foto" : "image/foto12.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 12,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.39738,
+          0.58333100000000004
+        ]
+      },
+      "properties" : {
+        "FID" : 12,
+        "X" : 101.39738,
+        "Y" : 0.58333100000000004,
+        "Nama_Tempa" : "Simpang Sakinah",
+        "Alamat" : "Jl. Palas Mekar, Kec. Rumbai, Kota Pekanbaru, Riau 28265",
+        "Foto" : "image/foto13.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 13,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.425701,
+          0.46380500000000002
+        ]
+      },
+      "properties" : {
+        "FID" : 13,
+        "X" : 101.425701,
+        "Y" : 0.46380500000000002,
+        "Nama_Tempa" : "Simpang Lanud",
+        "Alamat" : "Jl. Songai, Sidomulyo Tim., Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28289",
+        "Foto" : "image/foto14.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 14,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.42136000000001,
+          0.53512300000000002
+        ]
+      },
+      "properties" : {
+        "FID" : 14,
+        "X" : 101.42136000000001,
+        "Y" : 0.53512300000000002,
+        "Nama_Tempa" : "Simpang Riau - Kayu Manis",
+        "Alamat" : "Jl. Riau 51,Air Hitam, Kec. Payung Sekaki, Kota Pekanbaru, Riau 28291",
+        "Foto" : "image/foto15.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 15,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.43325299999999,
+          0.55913299999999999
+        ]
+      },
+      "properties" : {
+        "FID" : 15,
+        "X" : 101.43325299999999,
+        "Y" : 0.55913299999999999,
+        "Nama_Tempa" : "Simpang Sekolah - Hawaii",
+        "Alamat" : "Jl. Yos Sudarso No.217, Limbungan Baru, Kec. Rumbai Pesisir, Kota Pekanbaru, Riau 28266",
+        "Foto" : "image/foto16.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 16,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.445296,
+          0.44351699999999999
+        ]
+      },
+      "properties" : {
+        "FID" : 16,
+        "X" : 101.445296,
+        "Y" : 0.44351699999999999,
+        "Nama_Tempa" : "Simpang Pahlawan Kerja- Kartama",
+        "Alamat" : "Jl. Kartama, Perhentian Marpoyan, Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28284",
+        "Foto" : "image/foto17.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 17,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.41837700000001,
+          0.46389599999999998
+        ]
+      },
+      "properties" : {
+        "FID" : 17,
+        "X" : 101.41837700000001,
+        "Y" : 0.46389599999999998,
+        "Nama_Tempa" : "Simpang 4 Pasar Pagi Arengka",
+        "Alamat" : "Jl. Soekarno - Hatta, Sidomulyo Tim., Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28289",
+        "Foto" : "image/foto18.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 18,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.36832099999999,
+          0.46437200000000001
+        ]
+      },
+      "properties" : {
+        "FID" : 18,
+        "X" : 101.36832099999999,
+        "Y" : 0.46437200000000001,
+        "Nama_Tempa" : "Simpang 4 Panam- Rimbo Panjang",
+        "Alamat" : "Jl. HR. Soebrantas 12, Simpang Baru, Kec. Tampan, Kota Pekanbaru, Riau 28293",
+        "Foto" : "image/foto19.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 19,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.39472000000001,
+          0.487765
+        ]
+      },
+      "properties" : {
+        "FID" : 19,
+        "X" : 101.39472000000001,
+        "Y" : 0.487765,
+        "Nama_Tempa" : "Simpang Masuk Stadion Utama",
+        "Alamat" : "Jl. SM Amin, Simpang Baru, Kec. Tampan, Kota Pekanbaru, Riau 28292",
+        "Foto" : "image/foto20.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 20,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.419791,
+          0.51714000000000004
+        ]
+      },
+      "properties" : {
+        "FID" : 20,
+        "X" : 101.419791,
+        "Y" : 0.51714000000000004,
+        "Nama_Tempa" : "Simpang 4 soekarno hatta - durian",
+        "Alamat" : "Pekanbaru, Labuh Baru Barat, Payung Sekaki, Pekanbaru City, Riau 28292",
+        "Foto" : "image/foto21.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 21,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.42037000000001,
+          0.53508299999999998
+        ]
+      },
+      "properties" : {
+        "FID" : 21,
+        "X" : 101.42037000000001,
+        "Y" : 0.53508299999999998,
+        "Nama_Tempa" : "Simpang Riau - Soekarno Hatta",
+        "Alamat" : "Jl. Riau 128, Air Hitam, Kec. Payung Sekaki, Kota Pekanbaru, Riau 28291",
+        "Foto" : "image/foto22.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 22,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.43325299999999,
+          0.55913299999999999
+        ]
+      },
+      "properties" : {
+        "FID" : 22,
+        "X" : 101.43325299999999,
+        "Y" : 0.55913299999999999,
+        "Nama_Tempa" : "Simpang Arifin Achmad",
+        "Alamat" : "Jl. Arifin Ahmad, Sidomulyo Tim., Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28288",
+        "Foto" : "image/foto23.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 23,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.378877,
+          0.46426000000000001
+        ]
+      },
+      "properties" : {
+        "FID" : 23,
+        "X" : 101.378877,
+        "Y" : 0.46426000000000001,
+        "Nama_Tempa" : "Simpang Depan Unri",
+        "Alamat" : "Jl. HR Soebrantas, Tuah Karya, Kec. Tampan, Kota Pekanbaru, Riau 28293",
+        "Foto" : "image/foto24.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 24,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.375636,
+          0.47926299999999999
+        ]
+      },
+      "properties" : {
+        "FID" : 24,
+        "X" : 101.375636,
+        "Y" : 0.47926299999999999,
+        "Nama_Tempa" : "Jalan Bangau Sakti",
+        "Alamat" : "Jl. Bangau Sakti, RT.005/RW.010, Simpang Baru, Kec. Tampan, Kota Pekanbaru, Riau 28293",
+        "Foto" : "image/foto25.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 25,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.372033,
+          0.48988500000000001
+        ]
+      },
+      "properties" : {
+        "FID" : 25,
+        "X" : 101.372033,
+        "Y" : 0.48988500000000001,
+        "Nama_Tempa" : "Simpang 4 Naga Sakti",
+        "Alamat" : "Jl. Melati ,Simpang Baru, Kec. Tampan, Kota Pekanbaru, Riau 28292\n",
+        "Foto" : "image/foto26.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 26,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.364931,
+          0.480937
+        ]
+      },
+      "properties" : {
+        "FID" : 26,
+        "X" : 101.364931,
+        "Y" : 0.480937,
+        "Nama_Tempa" : "Simpang 4 Melati",
+        "Alamat" : "Jl. Melati 1-3, Simpang Baru, Kec. Tampan, Kota Pekanbaru, Riau 28291",
+        "Foto" : "image/foto27.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 27,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.36814800000001,
+          0.46434199999999998
+        ]
+      },
+      "properties" : {
+        "FID" : 27,
+        "X" : 101.36814800000001,
+        "Y" : 0.46434199999999998,
+        "Nama_Tempa" : "Simpang 4 Jalan Raya Pekanbaru-Bankinang",
+        "Alamat" : "Jl. Ke Bangkinang, Tuah Karya, Kec. Tampan, Kota Pekanbaru, Riau 28293",
+        "Foto" : "image/foto28.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 28,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.437574,
+          0.42384100000000002
+        ]
+      },
+      "properties" : {
+        "FID" : 28,
+        "X" : 101.437574,
+        "Y" : 0.42384100000000002,
+        "Nama_Tempa" : "Arhanud Batalyon",
+        "Alamat" : "Jl. Kaharuddin Nasution, Simpang Tiga, Kec. Bukit Raya, Kota Pekanbaru, Riau 28283",
+        "Foto" : "image/foto29.png"
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 29,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          101.436674,
+          0.48089599999999999
+        ]
+      },
+      "properties" : {
+        "FID" : 29,
+        "X" : 101.436674,
+        "Y" : 0.48089599999999999,
+        "Nama_Tempa" : "Simpang 3 Jalan Paus",
+        "Alamat" : "Jl. Paus Ujung 8, Sidomulyo Tim., Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28289\n",
+        "Foto" : "image/foto30.png"
+      }
+    }
+  ]
+}

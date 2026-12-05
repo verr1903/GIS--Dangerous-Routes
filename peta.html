@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peta Rawan Kecelakaan - Dangerous Routes</title>
+
+    <!-- Favicons -->
+    <link href="assets/img/favicon.png" rel="icon" />
+    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" />
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Vendor CSS Files -->
+    <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet" />
+    <link href="assets/css/main.css" rel="stylesheet" />
+  </head>
+  <body class="map-page">
+    <!-- Top Navigation -->
+    <div id="app-navbar"></div>
+    <script src="assets/js/layout.js"></script>
+    <script>renderNavbar();</script>
+
+    <!-- Fullscreen Map -->
+    <div id="map" class="map" role="application" aria-label="Peta daerah rawan kecelakaan Kota Pekanbaru"></div>
+
+    <!-- Hover Tooltip -->
+    <div id="map-tooltip" class="map-tooltip" aria-hidden="true"></div>
+
+    <!-- Nearest Hazard Banner -->
+    <div id="nearest-banner" class="nearest-banner d-none" role="status">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-broadcast text-danger fs-5"></i>
+        <div>
+          <div class="small fw-bold text-dark" id="nearest-title">Titik Rawan Terdekat</div>
+          <div class="text-muted" style="font-size: 12px;" id="nearest-distance">-</div>
+        </div>
+      </div>
+      <div class="d-flex gap-1">
+        <button type="button" id="btn-focus-nearest" class="btn btn-sm btn-danger rounded-3 px-2 py-1" style="font-size: 11px;">Fokus</button>
+        <button type="button" id="btn-close-nearest" class="btn btn-sm btn-light rounded-3 px-2 py-1" style="font-size: 11px;"><i class="bi bi-x"></i></button>
+      </div>
+    </div>
+
+    <!-- Popup for Marker Details -->
+    <div id="popup" class="ol-popup">
+      <button type="button" id="popup-closer" class="ol-popup-closer" aria-label="Tutup popup">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <div id="popup-content"></div>
+    </div>
+
+    <!-- Floating Top-Right Quick Controls -->
+    <div class="map-quick-actions">
+      <button
+        type="button"
+        id="btn-propose"
+        class="map-fab map-fab-accent"
+        title="Usulkan titik rawan baru"
+      >
+        <i class="bi bi-plus-circle-fill"></i>
+        <span class="d-none d-md-inline">Usulkan Titik</span>
+      </button>
+      <button
+        type="button"
+        id="btn-my-location"
+        class="map-fab"
+        title="Cari lokasi saya & titik rawan terdekat"
+      >
+        <i class="bi bi-geo-alt-fill"></i>
+        <span class="d-none d-md-inline">Lokasi Saya</span>
+      </button>
+      <button
+        type="button"
+        id="btn-toggle-panel"
+        class="map-fab"
+        title="Tampilkan / Sembunyikan Panel"
+        aria-label="Toggle panel informasi"
+      >
+        <i class="bi bi-layout-sidebar-inset"></i>
+        <span class="d-none d-sm-inline">Panel</span>
+      </button>
+      <button
+        type="button"
+        id="btn-reset-view"
+        class="map-fab"
+        title="Kembali ke tengah Pekanbaru"
+        aria-label="Reset tampilan peta"
+      >
+        <i class="bi bi-crosshair"></i>
+        <span class="d-none d-sm-inline">Pekanbaru</span>
+      </button>
+    </div>
+
+    <!-- Interactive Floating Sidebar Panel -->
+    <aside id="map-sidebar" class="map-sidebar" aria-label="Panel Kontrol Peta">
+      <div class="sidebar-header">
+        <div>
+          <span class="sidebar-badge">
+            <i class="bi bi-exclamation-triangle-fill"></i> SIG Pekanbaru
+          </span>
+          <h1 class="sidebar-title">Peta Rawan Kecelakaan</h1>
+        </div>
+        <div class="stat-pill" id="stat-count" title="Jumlah titik rawan ditampilkan">
+          <span class="stat-number">0</span>
+          <span class="stat-label">Titik</span>
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="search-box">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          id="search-location"
+          class="form-control"
+          placeholder="Cari nama jalan atau lokasi..."
+          autocomplete="off"
+        />
+        <button
+          type="button"
+          id="clear-search"
+          class="clear-search-btn d-none"
+          title="Hapus pencarian"
+          aria-label="Hapus pencarian"
+        >
+          <i class="bi bi-x-circle-fill"></i>
+        </button>
+      </div>
+
+      <!-- Severity Filter Pills -->
+      <div>
+        <div class="section-label">Tingkat Kerawanan</div>
+        <div class="severity-pills" role="group" aria-label="Filter tingkat kerawanan">
+          <button type="button" class="sev-pill active" data-severity="all">Semua</button>
+          <button type="button" class="sev-pill" data-severity="Tinggi"><span class="dot dot-high"></span>Tinggi</button>
+          <button type="button" class="sev-pill" data-severity="Sedang"><span class="dot dot-med"></span>Sedang</button>
+          <button type="button" class="sev-pill" data-severity="Rendah"><span class="dot dot-low"></span>Rendah</button>
+        </div>
+      </div>
+
+      <!-- Layer & Basemap Controls -->
+      <div class="control-section">
+        <div class="section-label">Layer &amp; Analisis SIG</div>
+        <div class="layer-toggles">
+          <label class="toggle-item" for="checkbox1">
+            <span class="toggle-info">
+              <span class="legend-swatch swatch-polygon"></span>
+              <span>Batas Pekanbaru</span>
+            </span>
+            <input type="checkbox" id="checkbox1" class="form-check-input" checked />
+          </label>
+
+          <label class="toggle-item" for="checkbox2">
+            <span class="toggle-info">
+              <img src="icon/warning.png" alt="Ikon Rawan" class="legend-icon" />
+              <span>Titik Rawan</span>
+            </span>
+            <input type="checkbox" id="checkbox2" class="form-check-input" checked />
+          </label>
+
+          <label class="toggle-item" for="checkboxHeatmap">
+            <span class="toggle-info">
+              <i class="bi bi-fire text-danger"></i>
+              <span>Heatmap</span>
+            </span>
+            <input type="checkbox" id="checkboxHeatmap" class="form-check-input" />
+          </label>
+
+          <label class="toggle-item" for="checkboxCluster">
+            <span class="toggle-info">
+              <i class="bi bi-diagram-3-fill text-primary"></i>
+              <span>Cluster</span>
+            </span>
+            <input type="checkbox" id="checkboxCluster" class="form-check-input" checked />
+          </label>
+        </div>
+
+        <div class="section-label mt-2">Tampilan Peta</div>
+        <div class="basemap-switcher" role="group" aria-label="Pilih basemap">
+          <button type="button" class="basemap-btn active" data-basemap="osm">
+            <i class="bi bi-map"></i> Jalan
+          </button>
+          <button type="button" class="basemap-btn" data-basemap="satellite">
+            <i class="bi bi-globe-asia-australia"></i> Satelit
+          </button>
+          <button type="button" class="basemap-btn" data-basemap="dark">
+            <i class="bi bi-moon-stars"></i> Gelap
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Location List -->
+      <div class="location-list-wrapper">
+        <div class="section-label d-flex justify-content-between align-items-center">
+          <span>Daftar Lokasi</span>
+          <small id="list-subtitle" class="text-muted">Klik untuk fokus</small>
+        </div>
+        <div id="location-list" class="location-list">
+          <div class="loading-state">
+            <div class="spinner-border spinner-border-sm text-danger" role="status"></div>
+            <span>Memuat data titik rawan...</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Modal Usulkan Titik Rawan (Publik) -->
+    <div class="modal fade" id="modalUsulan" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
+          <div class="modal-header text-white border-0" style="background: #0e1b4d;">
+            <h5 class="modal-title fw-bold">
+              <i class="bi bi-geo-alt-fill text-danger me-2"></i>Usulkan Titik Rawan Kecelakaan
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <p class="text-muted small mb-3">
+              Laporkan titik jalan yang rawan kecelakaan di Kota Pekanbaru. Usulan Anda akan ditinjau oleh admin sebelum ditampilkan di peta.
+            </p>
+            <form id="formUsulan" enctype="multipart/form-data">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Nama Lokasi / Simpang *</label>
+                    <input type="text" class="form-control form-control-sm" id="usulanNama" placeholder="Contoh: Simpang 4 Panam" required />
+                  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <label class="form-label small fw-semibold">Nama Pengusul</label>
+                      <input type="text" class="form-control form-control-sm" id="usulanPengusul" placeholder="Nama Anda" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small fw-semibold">Tingkat Rawan</label>
+                      <select class="form-select form-select-sm" id="usulanTingkat">
+                        <option value="Tinggi">Tinggi</option>
+                        <option value="Sedang" selected>Sedang</option>
+                        <option value="Rendah">Rendah</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Kecamatan</label>
+                    <input type="text" class="form-control form-control-sm" id="usulanKecamatan" placeholder="Contoh: Tampan" />
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Alamat Lengkap *</label>
+                    <textarea class="form-control form-control-sm" id="usulanAlamat" rows="2" placeholder="Nama jalan / patokan lokasi" required></textarea>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Keterangan Tambahan</label>
+                    <textarea class="form-control form-control-sm" id="usulanKeterangan" rows="2" placeholder="Penyebab sering terjadi kecelakaan, dll."></textarea>
+                  </div>
+                  <div>
+                    <label class="form-label small fw-semibold">Foto Lokasi (Opsional)</label>
+                    <input type="file" class="form-control form-control-sm" id="usulanFoto" accept="image/*" />
+                  </div>
+                </div>
+
+                <div class="col-md-6 d-flex flex-column">
+                  <label class="form-label small fw-semibold">
+                    Klik pada Peta untuk Menentukan Titik *
+                  </label>
+                  <div id="picker-map" class="picker-map flex-grow-1"></div>
+                  <div class="row g-2 mt-2">
+                    <div class="col-6">
+                      <input type="text" class="form-control form-control-sm bg-light" id="usulanX" placeholder="Longitude (X)" readonly required />
+                    </div>
+                    <div class="col-6">
+                      <input type="text" class="form-control form-control-sm bg-light" id="usulanY" placeholder="Latitude (Y)" readonly required />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer border-0 pt-0 px-4 pb-4">
+            <button type="button" class="btn btn-light btn-sm px-3" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" form="formUsulan" id="btnSubmitUsulan" class="btn btn-danger btn-sm px-4 fw-semibold">
+              <i class="bi bi-send-fill me-1"></i> Kirim Usulan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map Toast -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+      <div id="mapToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body fw-semibold" id="mapToastMsg"></div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
