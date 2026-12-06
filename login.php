@@ -1,3 +1,10 @@
+<?php
+require_once __DIR__ . '/db.php';
+if (!empty($_SESSION['admin_id'])) {
+    header('Location: kelola.php');
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 
@@ -7,7 +14,7 @@
   <title>Dangerous Routes | Login Admin</title>
 
   <!-- Favicons -->
-  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/favicon.svg" rel="icon" type="image/svg+xml">
   <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
 
   <!-- Fonts -->
@@ -23,11 +30,7 @@
   <link href="assets/css/main.css" rel="stylesheet">
 
   <script>
-    try {
-      if (localStorage.getItem("loggedIn") === "true") {
-        window.location.replace("kelola.php");
-      }
-    } catch (e) {}
+    // Sinkronkan localStorage jika belum ada sesi PHP
   </script>
 
   <style>
@@ -313,7 +316,7 @@
           </ul>
         </div>
         <div class="mt-4 pt-3 border-top border-white border-opacity-10 small text-white-50">
-          Politeknik Caltex Riau • Kelompok 1 SIG
+          Dangerous Routes • SIG Kota Pekanbaru
         </div>
       </div>
 
@@ -424,7 +427,7 @@
       togglePassIcon.className = isHidden ? "bi bi-eye-slash-fill" : "bi bi-eye-fill";
     });
 
-    // Submit Login
+    // Submit Login via auth.php (PHP Session + MySQL users)
     document.getElementById("formLogin").addEventListener("submit", function (e) {
       e.preventDefault();
       const username = document.getElementById("username").value.trim();
@@ -438,28 +441,47 @@
 
       if (logoutNotice) logoutNotice.classList.add("d-none");
 
-      if (username === "admin" && password === "admin123") {
-        localStorage.setItem("loggedIn", "true");
-        document.documentElement.classList.add("is-auth");
-        errorBox.classList.add("d-none");
-        successBox.classList.remove("d-none");
-        successBox.classList.add("d-flex");
-        btnLogin.disabled = true;
-        btnLogin.innerHTML = '<span class="spinner-border spinner-border-sm"></span><span>Mengalihkan...</span>';
-
-        setTimeout(() => {
-          window.location.href = "kelola.php";
-        }, 650);
-      } else {
-        errorText.textContent = !username || !password
-          ? "Username dan password wajib diisi."
-          : "Username atau password salah. Silakan coba lagi.";
+      if (!username || !password) {
+        errorText.textContent = "Username dan password wajib diisi.";
         errorBox.classList.remove("d-none");
         errorBox.classList.add("d-flex");
-        loginCard.classList.remove("shake");
-        void loginCard.offsetWidth; // trigger reflow for animation
-        loginCard.classList.add("shake");
+        return;
       }
+
+      btnLogin.disabled = true;
+      btnLogin.innerHTML = '<span class="spinner-border spinner-border-sm"></span><span>Memverifikasi...</span>';
+
+      fetch("./auth.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "login", username, password }),
+      })
+        .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+        .then(({ ok, data }) => {
+          if (ok && data.success) {
+            localStorage.setItem("loggedIn", "true");
+            document.documentElement.classList.add("is-auth");
+            errorBox.classList.add("d-none");
+            successBox.classList.remove("d-none");
+            successBox.classList.add("d-flex");
+            btnLogin.innerHTML = '<span class="spinner-border spinner-border-sm"></span><span>Mengalihkan...</span>';
+            setTimeout(() => {
+              window.location.href = "kelola.php";
+            }, 500);
+          } else {
+            throw new Error(data.error || "Username atau password salah.");
+          }
+        })
+        .catch((err) => {
+          btnLogin.disabled = false;
+          btnLogin.innerHTML = '<i class="bi bi-box-arrow-in-right"></i><span>Masuk ke Kelola Data</span>';
+          errorText.textContent = err.message || "Username atau password salah.";
+          errorBox.classList.remove("d-none");
+          errorBox.classList.add("d-flex");
+          loginCard.classList.remove("shake");
+          void loginCard.offsetWidth;
+          loginCard.classList.add("shake");
+        });
     });
   </script>
 </body>

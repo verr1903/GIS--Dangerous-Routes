@@ -41,6 +41,7 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     requireAdmin();
+    requireCsrf();
 
     $allowedLevels = ["Tinggi", "Sedang", "Rendah"];
     $tingkatRawan = $_POST['tingkat_rawan'] ?? "Sedang";
@@ -125,6 +126,7 @@ if ($method === 'POST') {
 
 if ($method === 'DELETE') {
     requireAdmin();
+    requireCsrf();
 
     if (!isset($_GET['id'])) {
         http_response_code(400);

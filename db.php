@@ -3,9 +3,24 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+function getDbConfig(): array
+{
+    $configFile = __DIR__ . '/config.php';
+    if (file_exists($configFile)) {
+        return require $configFile;
+    }
+    return [
+        'db_host' => 'localhost',
+        'db_user' => 'root',
+        'db_pass' => '',
+        'db_name' => 'dangerous_routes',
+    ];
+}
+
 function getDbConnection(): mysqli
 {
-    $conn = new mysqli("localhost", "root", "", "kelompok1");
+    $cfg = getDbConfig();
+    $conn = new mysqli($cfg['db_host'], $cfg['db_user'], $cfg['db_pass'], $cfg['db_name']);
     if ($conn->connect_error) {
         http_response_code(500);
         header('Content-Type: application/json');
@@ -15,12 +30,32 @@ function getDbConnection(): mysqli
     return $conn;
 }
 
+function getCsrfToken(): string
+{
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
 function requireAdmin(): void
 {
     if (empty($_SESSION['admin_id'])) {
         http_response_code(401);
         header('Content-Type: application/json');
         echo json_encode(["error" => "Unauthorized. Silakan login sebagai admin terlebih dahulu."]);
+        exit;
+    }
+}
+
+function requireCsrf(): void
+{
+    $headerToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? '');
+    $sessionToken = $_SESSION['csrf_token'] ?? '';
+    if (!$sessionToken || !$headerToken || !hash_equals($sessionToken, $headerToken)) {
+        http_response_code(403);
+        header('Content-Type: application/json');
+        echo json_encode(["error" => "Invalid CSRF token. Silakan refresh halaman."]);
         exit;
     }
 }

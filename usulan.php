@@ -85,6 +85,7 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
+    requireCsrf();
     $input = json_decode(file_get_contents('php://input'), true);
     if (!is_array($input)) $input = $_POST;
 
@@ -156,6 +157,7 @@ if ($method === 'POST') {
 }
 
 if ($method === 'DELETE') {
+    requireCsrf();
     $id = (int)($_GET['id'] ?? 0);
     if (!$id) {
         http_response_code(400);

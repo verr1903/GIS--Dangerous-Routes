@@ -1,10 +1,24 @@
 (function () {
-  // Cek status login sedini mungkin
+  // Cek status login sedini mungkin dan sinkronkan dengan PHP session
   try {
     if (localStorage.getItem("loggedIn") === "true") {
       document.documentElement.classList.add("is-auth");
     }
   } catch (e) {}
+
+  fetch("./auth.php")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data) return;
+      if (data.authenticated) {
+        localStorage.setItem("loggedIn", "true");
+        document.documentElement.classList.add("is-auth");
+      } else {
+        localStorage.removeItem("loggedIn");
+        document.documentElement.classList.remove("is-auth");
+      }
+    })
+    .catch(() => {});
 
   // Inject shared navbar/auth styles once
   if (!document.getElementById("dr-layout-styles")) {
@@ -63,10 +77,16 @@
     document.getElementById("drConfirmLogoutBtn").addEventListener("click", function () {
       this.disabled = true;
       this.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Keluar...';
-      localStorage.removeItem("loggedIn");
-      setTimeout(() => {
-        window.location.href = "login.php?logout=1";
-      }, 350);
+      fetch("./auth.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      })
+        .catch(() => {})
+        .finally(() => {
+          localStorage.removeItem("loggedIn");
+          window.location.href = "login.php?logout=1";
+        });
     });
   }
 
@@ -140,8 +160,8 @@
                   <span class="sitename">Dangerous Routes</span>
                 </a>
                 <div class="footer-contact pt-3">
-                  <p>Politeknik Caltex Riau</p>
-                  <p>Kelompok 1 - SIG - 2025</p>
+                  <p>Sistem Informasi Geografis (SIG)</p>
+                  <p>Pemetaan Daerah Rawan Kecelakaan Kota Pekanbaru</p>
                 </div>
               </div>
 
@@ -151,7 +171,6 @@
                   <li><a href="${prefix}#hero">Beranda</a></li>
                   <li><a href="${prefix}#about">Fitur</a></li>
                   <li><a href="${prefix}#how">Cara Pakai</a></li>
-                  <li><a href="${prefix}#speakers">Anggota</a></li>
                   <li><a href="${prefix}#faq">FAQ</a></li>
                 </ul>
               </div>
@@ -170,7 +189,7 @@
         <div class="copyright text-center">
           <div class="container d-flex flex-column justify-content-center align-items-center">
             <div>
-              &copy; <span id="year">${year}</span> <strong><span>Kelompok 1</span></strong>. All Rights Reserved
+              &copy; <span id="year">${year}</span> <strong><span>Dangerous Routes</span></strong>. All Rights Reserved
             </div>
           </div>
         </div>

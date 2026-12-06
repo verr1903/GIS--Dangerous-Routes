@@ -6,7 +6,7 @@
     <title>Peta Rawan Kecelakaan - Dangerous Routes</title>
 
     <!-- Favicons -->
-    <link href="assets/img/favicon.png" rel="icon" />
+    <link href="assets/img/favicon.svg" rel="icon" type="image/svg+xml" />
     <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" />
 
     <!-- Fonts -->
@@ -49,6 +49,35 @@
       </div>
     </div>
 
+    <!-- Route Hazard Check Panel -->
+    <div id="route-check-card" class="route-check-card d-none" aria-label="Cek Area Rawan Rute">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="fw-bold text-dark small d-flex align-items-center gap-2">
+          <i class="bi bi-signpost-split-fill text-danger"></i> Cek Area Rawan Rute
+        </div>
+        <button type="button" id="btn-close-route" class="btn btn-sm btn-light rounded-circle p-1 lh-1" aria-label="Tutup">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+        <span class="text-muted" style="font-size: 12px;">Radius pantau:</span>
+        <select id="route-radius" class="form-select form-select-sm" style="width: auto; font-size: 12px;">
+          <option value="300">300 meter</option>
+          <option value="500" selected>500 meter</option>
+          <option value="1000">1.000 meter</option>
+        </select>
+      </div>
+      <div id="route-status" class="alert alert-primary py-2 px-2 mb-2 small" style="font-size: 12px;">
+        Klik <strong>Titik Asal (A)</strong> pada peta.
+      </div>
+      <div id="route-results" class="route-results"></div>
+      <div class="mt-2 d-flex justify-content-end">
+        <button type="button" id="btn-reset-route" class="btn btn-sm btn-outline-secondary rounded-3" style="font-size: 11.5px;">
+          <i class="bi bi-arrow-counterclockwise"></i> Reset Titik
+        </button>
+      </div>
+    </div>
+
     <!-- Popup for Marker Details -->
     <div id="popup" class="ol-popup">
       <button type="button" id="popup-closer" class="ol-popup-closer" aria-label="Tutup popup">
@@ -67,6 +96,15 @@
       >
         <i class="bi bi-plus-circle-fill"></i>
         <span class="d-none d-md-inline">Usulkan Titik</span>
+      </button>
+      <button
+        type="button"
+        id="btn-check-route"
+        class="map-fab"
+        title="Cek titik rawan di sekitar rute perjalanan"
+      >
+        <i class="bi bi-signpost-split-fill"></i>
+        <span class="d-none d-md-inline">Cek Rute</span>
       </button>
       <button
         type="button"

@@ -1,52 +1,34 @@
+<?php
+require_once __DIR__ . '/db.php';
+if (empty($_SESSION['admin_id'])) {
+  header('Location: login.php');
+  exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta name="csrf-token" content="<?= htmlspecialchars(getCsrfToken()) ?>">
   <title>Dangerous Routes | Kelola Data</title>
 
-  <!-- Favicons -->
-  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/favicon.svg" rel="icon" type="image/svg+xml">
   <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
 
-  <!-- Fonts -->
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap"
     rel="stylesheet">
 
-  <!-- Vendor CSS Files -->
   <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="assets/css/main.css" rel="stylesheet">
-
-  <script>
-    try {
-      if (localStorage.getItem("loggedIn") === "true") {
-        document.documentElement.classList.add("is-auth");
-      }
-    } catch (e) {}
-  </script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <style>
-    .header .logo .sitename {
-      font-family: "Raleway", sans-serif;
-      font-weight: 800;
-      font-size: 1.5rem;
-      letter-spacing: .5px;
-      color: #fff;
-    }
-    .header .logo .sitename b {
-      color: var(--dr-accent, #f82249);
-      font-weight: 800;
-    }
-    .when-auth { display: none; }
-    .is-auth .when-auth { display: inline; }
-    .is-auth .when-guest { display: none; }
-    .auth-only { display: none !important; }
-    .is-auth .auth-only { display: block !important; }
     :root {
       --dr-navy: #0e1b4d;
       --dr-dark: #000820;
@@ -81,19 +63,18 @@
       margin: 0 auto;
     }
 
-    /* Page Hero Banner */
     .page-hero {
       background: linear-gradient(135deg, var(--dr-dark) 0%, var(--dr-navy) 100%);
       color: #ffffff;
       border-radius: 20px;
-      padding: 26px 28px;
-      margin-bottom: 24px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
       box-shadow: 0 14px 32px rgba(14, 27, 77, 0.18);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
+      gap: 16px;
     }
 
     .hero-badge {
@@ -113,7 +94,7 @@
 
     .hero-title {
       font-family: "Raleway", sans-serif;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 800;
       margin: 0 0 4px;
       color: #ffffff;
@@ -121,7 +102,7 @@
 
     .hero-subtitle {
       margin: 0;
-      font-size: 14px;
+      font-size: 13.5px;
       color: rgba(255, 255, 255, 0.78);
     }
 
@@ -130,8 +111,8 @@
       border: none;
       color: #ffffff;
       font-weight: 600;
-      font-size: 14px;
-      padding: 11px 20px;
+      font-size: 13.5px;
+      padding: 10px 18px;
       border-radius: 12px;
       display: inline-flex;
       align-items: center;
@@ -146,19 +127,18 @@
       transform: translateY(-1px);
     }
 
-    /* Stat Cards */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
     .stat-card {
       background: #ffffff;
       border: 1px solid var(--dr-border);
       border-radius: 16px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       display: flex;
       align-items: center;
       gap: 14px;
@@ -166,13 +146,13 @@
     }
 
     .stat-icon {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 19px;
       flex-shrink: 0;
     }
 
@@ -184,6 +164,11 @@
     .stat-icon.navy {
       background: rgba(14, 27, 77, 0.1);
       color: var(--dr-navy);
+    }
+
+    .stat-icon.amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: #b45309;
     }
 
     .stat-icon.green {
@@ -200,12 +185,64 @@
     }
 
     .stat-caption {
-      font-size: 12.5px;
+      font-size: 12px;
       color: #6b7280;
       margin-top: 2px;
     }
 
-    /* Data Panel */
+    /* Charts Row */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .chart-card {
+      background: #ffffff;
+      border: 1px solid var(--dr-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 14px rgba(14, 27, 77, 0.04);
+    }
+
+    .chart-card h6 {
+      font-family: "Raleway", sans-serif;
+      font-weight: 800;
+      color: var(--dr-navy);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* Tabs */
+    .kelola-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .kelola-tab-btn {
+      border: 1px solid var(--dr-border);
+      background: #ffffff;
+      color: #475569;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .kelola-tab-btn.active {
+      background: var(--dr-navy);
+      color: #ffffff;
+      border-color: var(--dr-navy);
+    }
+
     .data-panel {
       background: #ffffff;
       border: 1px solid var(--dr-border);
@@ -215,7 +252,7 @@
     }
 
     .data-toolbar {
-      padding: 18px 22px;
+      padding: 16px 20px;
       border-bottom: 1px solid var(--dr-border);
       display: flex;
       flex-wrap: wrap;
@@ -227,8 +264,8 @@
     .search-wrap {
       position: relative;
       flex: 1;
-      min-width: 240px;
-      max-width: 400px;
+      min-width: 220px;
+      max-width: 360px;
     }
 
     .search-wrap i.bi-search {
@@ -240,15 +277,10 @@
     }
 
     .search-wrap input {
-      padding: 9px 34px 9px 38px;
+      padding: 8px 34px 8px 38px;
       border-radius: 11px;
       border: 1px solid var(--dr-border);
       font-size: 13.5px;
-    }
-
-    .search-wrap input:focus {
-      border-color: var(--dr-accent);
-      box-shadow: 0 0 0 3px rgba(248, 34, 73, 0.12);
     }
 
     .clear-input-btn {
@@ -266,6 +298,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .view-switcher {
@@ -280,15 +313,14 @@
       border: none;
       background: transparent;
       color: #64748b;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 8px;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .view-btn.active {
@@ -297,58 +329,46 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
-    .btn-refresh {
+    .btn-toolbar {
       border: 1px solid var(--dr-border);
       background: #ffffff;
       color: var(--dr-navy);
-      border-radius: 11px;
-      padding: 8px 12px;
-      font-size: 13px;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
     }
 
-    .btn-refresh:hover {
+    .btn-toolbar:hover {
       background: #f8fafc;
     }
 
-    .spin {
-      animation: spinAnim 0.8s linear infinite;
-    }
-
-    @keyframes spinAnim {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Modern Table */
     .table-modern {
       margin: 0;
       vertical-align: middle;
     }
 
+
     .table-modern thead th {
       background: #f8fafc;
       color: #475569;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      padding: 13px 18px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--dr-border);
       white-space: nowrap;
     }
 
     .table-modern tbody td {
-      padding: 14px 18px;
-      font-size: 13.5px;
+      padding: 13px 16px;
+      font-size: 13px;
       border-bottom: 1px solid #f1f5f9;
-    }
-
-    .table-modern tbody tr:hover {
-      background: rgba(14, 27, 77, 0.02);
     }
 
     .coord-pill {
@@ -356,11 +376,34 @@
       align-items: center;
       gap: 5px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       background: #f1f5f9;
       color: var(--dr-navy);
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 8px;
+    }
+
+    .sev-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .sev-Tinggi {
+      background: rgba(248, 34, 73, 0.14);
+      color: #d81b3e;
+    }
+
+    .sev-Sedang {
+      background: rgba(245, 158, 11, 0.16);
+      color: #b45309;
+    }
+
+    .sev-Rendah {
+      background: rgba(16, 185, 129, 0.16);
+      color: #047857;
     }
 
     .thumb-btn {
@@ -368,16 +411,10 @@
       border: 2px solid #e2e8f0;
       border-radius: 10px;
       overflow: hidden;
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       background: #f8fafc;
       cursor: zoom-in;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .thumb-btn:hover {
-      transform: scale(1.06);
-      border-color: var(--dr-accent);
     }
 
     .thumb-btn img {
@@ -393,17 +430,17 @@
     }
 
     .btn-icon {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 9px;
-      border: 1px solid transparent;
+      border: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 13.5px;
       cursor: pointer;
-      transition: all 0.15s ease;
       text-decoration: none;
+      transition: all 0.15s ease;
     }
 
     .btn-icon.map-link {
@@ -413,17 +450,17 @@
 
     .btn-icon.map-link:hover {
       background: var(--dr-navy);
-      color: #ffffff;
+      color: #fff;
     }
 
     .btn-icon.edit {
-      background: rgba(245, 158, 11, 0.14);
+      background: rgba(245, 158, 11, 0.15);
       color: #b45309;
     }
 
     .btn-icon.edit:hover {
       background: #f59e0b;
-      color: #ffffff;
+      color: #fff;
     }
 
     .btn-icon.delete {
@@ -433,15 +470,14 @@
 
     .btn-icon.delete:hover {
       background: var(--dr-accent);
-      color: #ffffff;
+      color: #fff;
     }
 
-    /* Card Grid View */
     .cards-grid {
-      padding: 20px;
+      padding: 18px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
     }
 
     .loc-card {
@@ -451,18 +487,11 @@
       background: #ffffff;
       display: flex;
       flex-direction: column;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .loc-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(14, 27, 77, 0.09);
     }
 
     .loc-card-img {
-      height: 155px;
+      height: 145px;
       background: #e2e8f0;
-      position: relative;
       cursor: zoom-in;
       overflow: hidden;
     }
@@ -474,7 +503,7 @@
     }
 
     .loc-card-body {
-      padding: 14px 16px;
+      padding: 14px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -482,14 +511,14 @@
 
     .loc-card-title {
       font-family: "Raleway", sans-serif;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--dr-navy);
       margin: 0 0 6px;
     }
 
     .loc-card-addr {
-      font-size: 12.5px;
+      font-size: 12px;
       color: #64748b;
       margin: 0 0 12px;
       flex: 1;
@@ -503,19 +532,24 @@
       border-top: 1px solid #f1f5f9;
     }
 
-    /* Modals */
+    .mini-picker {
+      width: 100%;
+      height: 230px;
+      border-radius: 12px;
+      border: 1px solid var(--dr-border);
+      z-index: 1;
+    }
+
     .modal-content {
       border: none;
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 8, 32, 0.25);
     }
 
     .modal-header {
       background: var(--dr-navy);
       color: #ffffff;
       border-bottom: none;
-      padding: 16px 22px;
     }
 
     .modal-header .btn-close {
@@ -531,50 +565,46 @@
     }
 
     .preview-box img {
-      max-height: 160px;
+      max-height: 130px;
       border-radius: 8px;
       object-fit: cover;
     }
 
-    /* Toast Container */
-    .toast-container {
-      z-index: 1080;
-    }
-
-    .empty-panel {
-      padding: 48px 20px;
-      text-align: center;
-      color: #64748b;
+    @media (max-width: 991.98px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 
 <body class="kelola-page">
-  <!-- Header -->
   <div id="app-navbar"></div>
   <script src="assets/js/layout.js"></script>
-  <script>renderNavbar();</script>
+  <script>
+    renderNavbar();
+  </script>
 
   <main class="kelola-main">
     <!-- Hero Header -->
     <section class="page-hero">
       <div>
-        <span class="hero-badge"><i class="bi bi-shield-lock-fill"></i> Panel Admin SIG</span>
-        <h1 class="hero-title">Kelola Titik Rawan Kecelakaan</h1>
-        <p class="hero-subtitle">Tambah, perbarui, atau hapus koordinat daerah rawan kecelakaan di Kota Pekanbaru.</p>
+        <span class="hero-badge"><i class="bi bi-shield-lock-fill"></i> Admin: <?= htmlspecialchars($_SESSION['admin_username'] ?? 'admin') ?></span>
+        <h1 class="hero-title">Kelola Titik Rawan &amp; Usulan Masyarakat</h1>
+        <p class="hero-subtitle">Kelola data kecelakaan, tinjau usulan warga, ekspor dataset, dan pantau statistik wilayah Pekanbaru.</p>
       </div>
-      <div class="d-flex gap-2">
+      <div class="d-flex gap-2 flex-wrap">
         <a href="peta.html" class="btn btn-outline-light rounded-3 px-3 d-inline-flex align-items-center gap-2">
           <i class="bi bi-map"></i> Lihat Peta
         </a>
-        <button type="button" class="btn-add-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
+        <button type="button" class="btn-add-primary" id="btnOpenAddModal">
           <i class="bi bi-plus-circle-fill"></i> Tambah Titik
         </button>
       </div>
     </section>
 
     <!-- Summary Stats -->
-    <section class="stats-grid" aria-label="Ringkasan Data">
+    <section class="stats-grid px-3 rounded-3" aria-label="Ringkasan Data">
       <div class="stat-card">
         <div class="stat-icon red"><i class="bi bi-exclamation-triangle-fill"></i></div>
         <div>
@@ -583,10 +613,17 @@
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon navy"><i class="bi bi-funnel-fill"></i></div>
+        <div class="stat-icon amber"><i class="bi bi-inbox-fill"></i></div>
         <div>
-          <div class="stat-value" id="stat-filtered">0</div>
-          <div class="stat-caption">Ditampilkan Saat Ini</div>
+          <div class="stat-value" id="stat-pending">0</div>
+          <div class="stat-caption">Usulan Menunggu Review</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon navy"><i class="bi bi-shield-exclamation"></i></div>
+        <div>
+          <div class="stat-value" id="stat-high">0</div>
+          <div class="stat-caption">Kerawanan Tinggi</div>
         </div>
       </div>
       <div class="stat-card">
@@ -598,65 +635,114 @@
       </div>
     </section>
 
-    <!-- Data Panel -->
-    <section class="data-panel">
+    <!-- Charts Dashboard -->
+    <section class="charts-grid px-3 rounded-3" aria-label="Statistik Data">
+      <div class="chart-card">
+        <h6><i class="bi bi-pie-chart-fill text-danger me-2"></i>Distribusi Tingkat Kerawanan</h6>
+        <div style="height: 190px;"><canvas id="severityChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h6><i class="bi bi-bar-chart-fill text-primary me-2"></i>Sebaran Titik per Kecamatan</h6>
+        <div style="height: 190px;"><canvas id="kecamatanChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Main Tabs -->
+    <div class="kelola-tabs">
+      <button type="button" class="kelola-tab-btn active" data-tab="locations">
+        <i class="bi bi-geo-alt-fill"></i> Data Titik Rawan
+      </button>
+      <button type="button" class="kelola-tab-btn" data-tab="proposals">
+        <i class="bi bi-inbox-fill"></i> Usulan Masyarakat
+        <span class="badge bg-danger rounded-pill" id="tab-pending-badge">0</span>
+      </button>
+    </div>
+
+    <!-- Tab 1: Data Titik Rawan -->
+    <section id="tabLocations" class="data-panel">
       <div class="data-toolbar">
         <div class="search-wrap">
           <i class="bi bi-search"></i>
-          <input type="text" id="searchInput" class="form-control" placeholder="Cari nama tempat atau alamat..." autocomplete="off">
+          <input type="text" id="searchInput" class="form-control" placeholder="Cari nama, alamat, atau kecamatan..." autocomplete="off">
           <button type="button" id="clearSearch" class="clear-input-btn d-none" aria-label="Hapus pencarian">
             <i class="bi bi-x-circle-fill"></i>
           </button>
         </div>
 
         <div class="toolbar-actions">
-          <div class="view-switcher" role="group" aria-label="Pilih tampilan">
-            <button type="button" class="view-btn active" data-view="table">
-              <i class="bi bi-table"></i> Tabel
-            </button>
-            <button type="button" class="view-btn" data-view="grid">
-              <i class="bi bi-grid-3x3-gap-fill"></i> Kartu
-            </button>
+          <select id="severityFilter" class="form-select form-select-sm rounded-3" style="width: auto;">
+            <option value="all">Semua Tingkat</option>
+            <option value="Tinggi">Tinggi</option>
+            <option value="Sedang">Sedang</option>
+            <option value="Rendah">Rendah</option>
+          </select>
+
+          <div class="view-switcher">
+            <button type="button" class="view-btn active" data-view="table"><i class="bi bi-table"></i> Tabel</button>
+            <button type="button" class="view-btn" data-view="grid"><i class="bi bi-grid-3x3-gap-fill"></i> Kartu</button>
           </div>
-          <button type="button" id="btnRefresh" class="btn-refresh" title="Muat ulang data">
-            <i class="bi bi-arrow-clockwise"></i>
-            <span class="d-none d-sm-inline">Refresh</span>
+
+          <button type="button" id="btnExportCsv" class="btn-toolbar" title="Unduh CSV">
+            <i class="bi bi-filetype-csv text-success"></i> CSV
+          </button>
+          <button type="button" id="btnExportGeoJson" class="btn-toolbar" title="Unduh GeoJSON">
+            <i class="bi bi-filetype-json text-primary"></i> GeoJSON
           </button>
         </div>
       </div>
 
-      <!-- Table View -->
-      <div id="tableView" class="table-responsive">
+      <div id="tableView" class="table-responsive px-2">
         <table class="table table-modern align-middle">
           <thead>
             <tr>
               <th>No</th>
               <th>Nama Tempat</th>
+              <th>Tingkat</th>
+              <th>Kecamatan</th>
               <th>Koordinat (X, Y)</th>
               <th>Alamat</th>
               <th>Foto</th>
               <th class="text-end">Aksi</th>
             </tr>
           </thead>
-          <tbody id="data-table-body">
-            <tr>
-              <td colspan="6" class="text-center py-5 text-muted">
-                <div class="spinner-border spinner-border-sm text-danger me-2" role="status"></div>
-                Memuat data titik rawan...
-              </td>
-            </tr>
-          </tbody>
+          <tbody id="data-table-body"></tbody>
         </table>
       </div>
 
-      <!-- Grid View -->
       <div id="gridView" class="cards-grid d-none"></div>
+    </section>
+
+    <!-- Tab 2: Usulan Masyarakat -->
+    <section id="tabProposals" class="data-panel d-none">
+      <div class="data-toolbar">
+        <div class="fw-bold text-dark"><i class="bi bi-people-fill text-danger me-2"></i>Daftar Usulan Titik Rawan dari Pengunjung</div>
+        <button type="button" id="btnRefreshProposals" class="btn-toolbar">
+          <i class="bi bi-arrow-clockwise"></i> Refresh Usulan
+        </button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-modern align-middle">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Lokasi &amp; Pengusul</th>
+              <th>Tingkat</th>
+              <th>Koordinat</th>
+              <th>Alamat &amp; Keterangan</th>
+              <th>Foto</th>
+              <th>Status</th>
+              <th class="text-end">Aksi Admin</th>
+            </tr>
+          </thead>
+          <tbody id="proposals-table-body"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
   <!-- Modal Tambah -->
   <div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2"></i>Tambah Titik Rawan</h5>
@@ -664,40 +750,58 @@
         </div>
         <div class="modal-body p-4">
           <form id="formTambahTitik" enctype="multipart/form-data">
-            <div class="mb-3">
-              <label for="Nama_Tempa" class="form-label fw-semibold">Nama Tempat</label>
-              <input type="text" class="form-control" id="Nama_Tempa" placeholder="Contoh: Simpang 4 SKA" required>
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label for="X" class="form-label fw-semibold">Koordinat X (Longitude)</label>
-                <input type="text" class="form-control" id="X" placeholder="101.418..." required>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Nama Tempat *</label>
+                  <input type="text" class="form-control form-control-sm" id="Nama_Tempa" placeholder="Contoh: Simpang 4 SKA" required>
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Tingkat Kerawanan</label>
+                    <select class="form-select form-select-sm" id="tingkat_rawan">
+                      <option value="Tinggi">Tinggi</option>
+                      <option value="Sedang" selected>Sedang</option>
+                      <option value="Rendah">Rendah</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Kecamatan</label>
+                    <input type="text" class="form-control form-control-sm" id="kecamatan" placeholder="Contoh: Tampan" value="-">
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Alamat Lengkap *</label>
+                  <textarea class="form-control form-control-sm" id="alamat" rows="2" placeholder="Masukkan alamat lokasi" required></textarea>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Foto Lokasi</label>
+                  <input type="file" class="form-control form-control-sm" id="foto" accept="image/*">
+                </div>
+                <div id="addPreviewWrap" class="preview-box d-none">
+                  <img id="addPreviewImg" src="" alt="Preview Foto">
+                </div>
               </div>
-              <div class="col-6">
-                <label for="Y" class="form-label fw-semibold">Koordinat Y (Latitude)</label>
-                <input type="text" class="form-control" id="Y" placeholder="0.500..." required>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Klik Peta untuk Pilih Koordinat *</label>
+                <div id="addMiniMap" class="mini-picker mb-2"></div>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold mb-0">Longitude (X)</label>
+                    <input type="text" class="form-control form-control-sm" id="X" placeholder="101.418..." required>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold mb-0">Latitude (Y)</label>
+                    <input type="text" class="form-control form-control-sm" id="Y" placeholder="0.500..." required>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div class="mb-3">
-              <label for="alamat" class="form-label fw-semibold">Alamat Lengkap</label>
-              <textarea class="form-control" id="alamat" rows="2" placeholder="Masukkan alamat lokasi" required></textarea>
-            </div>
-            <div class="mb-3">
-              <label for="kecamatan" class="form-label fw-semibold">Kecamatan</label>
-              <input type="text" class="form-control" id="kecamatan" placeholder="Contoh: Tampan" value="-" required>
-            </div>
-            <div class="mb-3">
-              <label for="foto" class="form-label fw-semibold">Foto Lokasi</label>
-              <input type="file" class="form-control" id="foto" accept="image/*" required>
-            </div>
-            <div id="addPreviewWrap" class="preview-box d-none">
-              <img id="addPreviewImg" src="" alt="Preview Foto">
             </div>
           </form>
         </div>
         <div class="modal-footer border-0 pt-0 px-4 pb-4">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-          <button type="submit" class="btn btn-danger px-4" form="formTambahTitik" id="btnSubmitAdd">
+          <button type="button" class="btn btn-light btn-sm px-3" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-danger btn-sm px-4 fw-semibold" form="formTambahTitik" id="btnSubmitAdd">
             <i class="bi bi-check-lg me-1"></i> Simpan Data
           </button>
         </div>
@@ -707,7 +811,7 @@
 
   <!-- Modal Update -->
   <div class="modal fade" id="modalUpdate" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Titik Rawan</h5>
@@ -715,41 +819,58 @@
         </div>
         <div class="modal-body p-4">
           <form id="editForm" enctype="multipart/form-data">
-            <div class="mb-3">
-              <label for="editNama_Tempa" class="form-label fw-semibold">Nama Tempat</label>
-              <input type="text" class="form-control" id="editNama_Tempa" name="Nama_Tempa" required>
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label for="editX" class="form-label fw-semibold">Koordinat X (Longitude)</label>
-                <input type="text" class="form-control" id="editX" name="X" required>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Nama Tempat *</label>
+                  <input type="text" class="form-control form-control-sm" id="editNama_Tempa" required>
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Tingkat Kerawanan</label>
+                    <select class="form-select form-select-sm" id="editTingkatRawan">
+                      <option value="Tinggi">Tinggi</option>
+                      <option value="Sedang">Sedang</option>
+                      <option value="Rendah">Rendah</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold">Kecamatan</label>
+                    <input type="text" class="form-control form-control-sm" id="editKecamatan" value="-">
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Alamat Lengkap *</label>
+                  <textarea class="form-control form-control-sm" id="editAlamat" rows="2" required></textarea>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Ganti Foto (Opsional)</label>
+                  <input type="file" class="form-control form-control-sm" id="editFoto" accept="image/*">
+                </div>
+                <div class="preview-box" id="editPreviewWrap">
+                  <img id="currentImage" src="" alt="Foto Lokasi">
+                </div>
               </div>
-              <div class="col-6">
-                <label for="editY" class="form-label fw-semibold">Koordinat Y (Latitude)</label>
-                <input type="text" class="form-control" id="editY" name="Y" required>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Klik Peta untuk Ubah Koordinat *</label>
+                <div id="editMiniMap" class="mini-picker mb-2"></div>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold mb-0">Longitude (X)</label>
+                    <input type="text" class="form-control form-control-sm" id="editX" required>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold mb-0">Latitude (Y)</label>
+                    <input type="text" class="form-control form-control-sm" id="editY" required>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div class="mb-3">
-              <label for="editAlamat" class="form-label fw-semibold">Alamat Lengkap</label>
-              <textarea class="form-control" id="editAlamat" rows="2" name="Alamat" required></textarea>
-            </div>
-            <div class="mb-3">
-              <label for="editKecamatan" class="form-label fw-semibold">Kecamatan</label>
-              <input type="text" class="form-control" id="editKecamatan" name="kecamatan" value="-" required>
-            </div>
-            <div class="mb-3">
-              <label for="editFoto" class="form-label fw-semibold">Ganti Foto (Opsional)</label>
-              <input type="file" class="form-control" id="editFoto" name="foto" accept="image/*">
-            </div>
-            <div class="preview-box" id="editPreviewWrap">
-              <small class="d-block text-muted mb-2">Preview Foto</small>
-              <img id="currentImage" src="" alt="Foto Lokasi">
             </div>
           </form>
         </div>
         <div class="modal-footer border-0 pt-0 px-4 pb-4">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-          <button type="submit" class="btn btn-warning text-dark fw-semibold px-4" form="editForm" id="btnSubmitEdit">
+          <button type="button" class="btn btn-light btn-sm px-3" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-warning btn-sm text-dark fw-semibold px-4" form="editForm" id="btnSubmitEdit">
             <i class="bi bi-save me-1"></i> Simpan Perubahan
           </button>
         </div>
@@ -774,7 +895,7 @@
     </div>
   </div>
 
-  <!-- Modal Preview Gambar (Lightbox) -->
+  <!-- Modal Preview Gambar -->
   <div class="modal fade" id="modalPreview" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content bg-dark text-white">
@@ -789,25 +910,8 @@
     </div>
   </div>
 
-  <!-- Modal Konfirmasi Logout -->
-  <div class="modal fade" id="modalLogout" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-      <div class="modal-content">
-        <div class="modal-body p-4 text-center">
-          <div class="mb-3 text-danger fs-1"><i class="bi bi-box-arrow-right"></i></div>
-          <h5 class="fw-bold mb-2">Keluar dari Admin?</h5>
-          <p class="text-muted small mb-4">Sesi login Anda akan diakhiri dan Anda akan diarahkan ke halaman login.</p>
-          <div class="d-flex gap-2 justify-content-center">
-            <button type="button" class="btn btn-light px-3" data-bs-dismiss="modal">Batal</button>
-            <button type="button" class="btn btn-danger px-3" id="confirmLogoutBtn">Ya, Logout</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <!-- Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
     <div id="liveToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
       <div class="d-flex">
         <div class="toast-body fw-semibold" id="toastMessage"></div>
@@ -817,40 +921,44 @@
   </div>
 
   <div id="app-footer"></div>
-  <script>renderFooter();</script>
+  <script>
+    renderFooter();
+  </script>
 
   <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script>
-    // Auth guard
-    if (localStorage.getItem("loggedIn") !== "true") {
-      window.location.href = "login.php";
-    }
-
-    function handleLoginLogout(event) {
-      if (event) event.preventDefault();
-      if (localStorage.getItem("loggedIn") === "true") {
-        bootstrap.Modal.getOrCreateInstance(document.getElementById("modalLogout")).show();
-      } else {
-        window.location.href = "login.php";
-      }
-    }
-
-    document.getElementById("confirmLogoutBtn").addEventListener("click", function () {
-      this.disabled = true;
-      this.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Keluar...';
-      localStorage.removeItem("loggedIn");
-      setTimeout(() => {
-        window.location.href = "login.php?logout=1";
-      }, 450);
-    });
-
     let allLocations = [];
+    let allProposals = [];
     let currentView = "table";
     let pendingDeleteId = null;
+    let severityChart = null;
+    let kecamatanChart = null;
+    let addPickerMap = null,
+      addPickerMarker = null;
+    let editPickerMap = null,
+      editPickerMarker = null;
+
+    // Auto-attach CSRF token on same-origin mutation requests
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+    const origFetch = window.fetch.bind(window);
+    window.fetch = (input, init = {}) => {
+      const url = typeof input === "string" ? input : input?.url || "";
+      const method = (init.method || "GET").toUpperCase();
+      if (url.startsWith("./") && (method === "POST" || method === "DELETE")) {
+        const headers = new Headers(init.headers || {});
+        if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
+        init = { ...init, headers };
+      }
+      return origFetch(input, init);
+    };
 
     const toastEl = document.getElementById("liveToast");
     const toastMsgEl = document.getElementById("toastMessage");
-    const toastInstance = new bootstrap.Toast(toastEl, { delay: 3000 });
+    const toastInstance = new bootstrap.Toast(toastEl, {
+      delay: 3000
+    });
 
     function showToast(message, type = "success") {
       toastEl.className = `toast align-items-center text-white border-0 bg-${type === "error" ? "danger" : "success"}`;
@@ -868,25 +976,150 @@
       if (!src) return;
       document.getElementById("previewModalImg").src = src;
       document.getElementById("previewModalTitle").textContent = title || "Foto Lokasi";
-      new bootstrap.Modal(document.getElementById("modalPreview")).show();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalPreview")).show();
     }
 
-    function updateStats(filtered) {
+    function reverseGeocode(lat, lon, alamatEl, kecEl) {
+      if (!alamatEl) return;
+      const prevPh = alamatEl.placeholder;
+      alamatEl.placeholder = "Mengambil alamat otomatis...";
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=id`)
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          if (!data) return;
+          if (data.display_name) alamatEl.value = data.display_name;
+          const addr = data.address || {};
+          const kec = addr.city_district || addr.suburb || addr.municipality || addr.town || "";
+          if (kec && kecEl) {
+            kecEl.value = kec.replace(/^(Kecamatan|Kec\.?)\s+/i, "").trim();
+          }
+        })
+        .catch(() => {})
+        .finally(() => { alamatEl.placeholder = prevPh; });
+    }
+
+    // Mini Map Picker Helper (Leaflet)
+    function initLeafletPicker(containerId, mapRef, markerRef, lat, lon, onPick) {
+      const center = [lat || 0.5094, lon || 101.4454];
+      if (!mapRef) {
+        mapRef = L.map(containerId).setView(center, 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OSM"
+        }).addTo(mapRef);
+        mapRef.on("click", (e) => {
+          const {
+            lat: cLat,
+            lng: cLon
+          } = e.latlng;
+          if (!markerRef) {
+            markerRef = L.marker([cLat, cLon]).addTo(mapRef);
+          } else {
+            markerRef.setLatLng([cLat, cLon]);
+          }
+          onPick(cLon.toFixed(6), cLat.toFixed(6));
+        });
+      } else {
+        mapRef.setView(center, lat && lon ? 15 : 13);
+      }
+
+      if (lat && lon) {
+        if (!markerRef) markerRef = L.marker([lat, lon]).addTo(mapRef);
+        else markerRef.setLatLng([lat, lon]);
+      }
+
+      setTimeout(() => mapRef.invalidateSize(), 250);
+      return {
+        mapRef,
+        markerRef
+      };
+    }
+
+    function updateStatsAndCharts() {
       document.getElementById("stat-total").textContent = allLocations.length;
-      document.getElementById("stat-filtered").textContent = filtered.length;
-      const withPhotos = allLocations.filter((item) => Boolean(item.properties?.Foto)).length;
-      document.getElementById("stat-photos").textContent = withPhotos;
+      document.getElementById("stat-high").textContent = allLocations.filter(i => i.properties?.tingkat_rawan === "Tinggi").length;
+      document.getElementById("stat-photos").textContent = allLocations.filter(i => Boolean(i.properties?.Foto)).length;
+      const pendingCount = allProposals.filter(p => p.status === "pending").length;
+      document.getElementById("stat-pending").textContent = pendingCount;
+      document.getElementById("tab-pending-badge").textContent = pendingCount;
+
+      const sevCounts = {
+        Tinggi: 0,
+        Sedang: 0,
+        Rendah: 0
+      };
+      const kecCounts = {};
+      allLocations.forEach((item) => {
+        const lvl = item.properties?.tingkat_rawan || "Sedang";
+        sevCounts[lvl] = (sevCounts[lvl] || 0) + 1;
+        const kec = item.properties?.kecamatan && item.properties.kecamatan !== "-" ? item.properties.kecamatan : "Belum Diisi";
+        kecCounts[kec] = (kecCounts[kec] || 0) + 1;
+      });
+
+      if (severityChart) severityChart.destroy();
+      severityChart = new Chart(document.getElementById("severityChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Tinggi", "Sedang", "Rendah"],
+          datasets: [{
+            data: [sevCounts.Tinggi, sevCounts.Sedang, sevCounts.Rendah],
+            backgroundColor: ["#f82249", "#f59e0b", "#10b981"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "right"
+            }
+          }
+        }
+      });
+
+      const sortedKec = Object.entries(kecCounts).sort((a, b) => b[1] - a[1]).slice(0, 7);
+      if (kecamatanChart) kecamatanChart.destroy();
+      kecamatanChart = new Chart(document.getElementById("kecamatanChart"), {
+        type: "bar",
+        data: {
+          labels: sortedKec.map(k => k[0]),
+          datasets: [{
+            label: "Jumlah Titik",
+            data: sortedKec.map(k => k[1]),
+            backgroundColor: "#0e1b4d",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                precision: 0
+              }
+            }
+          }
+        }
+      });
     }
 
     function openEditModal(item) {
       const props = item.properties || {};
-      const coords = item.geometry?.coordinates || [0, 0];
+      const coords = item.geometry?.coordinates || [101.4454, 0.5094];
 
       document.getElementById("editNama_Tempa").value = props.Nama_Tempa || "";
       document.getElementById("editX").value = coords[0] ?? "";
       document.getElementById("editY").value = coords[1] ?? "";
       document.getElementById("editAlamat").value = props.Alamat || "";
       document.getElementById("editKecamatan").value = props.kecamatan || "-";
+      document.getElementById("editTingkatRawan").value = props.tingkat_rawan || "Sedang";
       document.getElementById("editFoto").value = "";
 
       const imgEl = document.getElementById("currentImage");
@@ -899,34 +1132,38 @@
         wrapEl.classList.add("d-none");
       }
 
-      const modalEl = document.getElementById("modalUpdate");
-      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("modalUpdate"));
       modal.show();
 
-      const form = document.getElementById("editForm");
-      form.onsubmit = function (event) {
+      const res = initLeafletPicker("editMiniMap", editPickerMap, editPickerMarker, Number(coords[1]), Number(coords[0]), (x, y) => {
+        document.getElementById("editX").value = x;
+        document.getElementById("editY").value = y;
+        reverseGeocode(y, x, document.getElementById("editAlamat"), document.getElementById("editKecamatan"));
+      });
+      editPickerMap = res.mapRef;
+      editPickerMarker = res.markerRef;
+
+      document.getElementById("editForm").onsubmit = function(event) {
         event.preventDefault();
-        const submitBtn = document.getElementById("btnSubmitEdit");
-        submitBtn.disabled = true;
+        const btn = document.getElementById("btnSubmitEdit");
+        btn.disabled = true;
 
-        const formData = new FormData();
-        formData.append("Nama_Tempa", document.getElementById("editNama_Tempa").value);
-        formData.append("X", document.getElementById("editX").value);
-        formData.append("Y", document.getElementById("editY").value);
-        formData.append("Alamat", document.getElementById("editAlamat").value);
-        formData.append("kecamatan", document.getElementById("editKecamatan").value || "-");
-
+        const fd = new FormData();
+        fd.append("Nama_Tempa", document.getElementById("editNama_Tempa").value);
+        fd.append("X", document.getElementById("editX").value);
+        fd.append("Y", document.getElementById("editY").value);
+        fd.append("Alamat", document.getElementById("editAlamat").value);
+        fd.append("kecamatan", document.getElementById("editKecamatan").value || "-");
+        fd.append("tingkat_rawan", document.getElementById("editTingkatRawan").value);
         const fileInput = document.getElementById("editFoto");
-        if (fileInput.files[0]) {
-          formData.append("foto", fileInput.files[0]);
-        }
+        if (fileInput.files[0]) fd.append("foto", fileInput.files[0]);
 
         fetch(`./get_data.php?id=${encodeURIComponent(props.id)}`, {
-          method: "POST",
-          body: formData,
-        })
-          .then((res) => res.json())
-          .then((data) => {
+            method: "POST",
+            body: fd
+          })
+          .then(r => r.json())
+          .then(data => {
             if (data.success) {
               modal.hide();
               showToast("Data berhasil diperbarui");
@@ -937,7 +1174,7 @@
           })
           .catch(() => showToast("Terjadi kesalahan jaringan", "error"))
           .finally(() => {
-            submitBtn.disabled = false;
+            btn.disabled = false;
           });
       };
     }
@@ -948,17 +1185,14 @@
       bootstrap.Modal.getOrCreateInstance(document.getElementById("modalDelete")).show();
     }
 
-    document.getElementById("confirmDeleteBtn").addEventListener("click", function () {
+    document.getElementById("confirmDeleteBtn").addEventListener("click", function() {
       if (pendingDeleteId === null || pendingDeleteId === undefined) return;
-      const btn = this;
-      btn.disabled = true;
-
+      this.disabled = true;
       fetch(`./get_data.php?id=${encodeURIComponent(pendingDeleteId)}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-      })
-        .then((res) => res.json())
-        .then((data) => {
+          method: "DELETE"
+        })
+        .then(r => r.json())
+        .then(data => {
           bootstrap.Modal.getOrCreateInstance(document.getElementById("modalDelete")).hide();
           if (data.success) {
             showToast("Data berhasil dihapus");
@@ -969,20 +1203,22 @@
         })
         .catch(() => showToast("Terjadi kesalahan saat menghapus", "error"))
         .finally(() => {
-          btn.disabled = false;
+          this.disabled = false;
           pendingDeleteId = null;
         });
     });
 
     function renderLocations() {
       const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sevFilter = document.getElementById("severityFilter").value;
       const filtered = allLocations.filter((item) => {
         const nama = (item.properties?.Nama_Tempa || "").toLowerCase();
         const alamat = (item.properties?.Alamat || "").toLowerCase();
-        return !query || nama.includes(query) || alamat.includes(query);
+        const kec = (item.properties?.kecamatan || "").toLowerCase();
+        const tingkat = item.properties?.tingkat_rawan || "Sedang";
+        return (!query || nama.includes(query) || alamat.includes(query) || kec.includes(query)) &&
+          (sevFilter === "all" || tingkat === sevFilter);
       });
-
-      updateStats(filtered);
 
       const tbody = document.getElementById("data-table-body");
       const gridEl = document.getElementById("gridView");
@@ -990,18 +1226,8 @@
       gridEl.innerHTML = "";
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="empty-panel">
-              <i class="bi bi-search fs-3 d-block mb-2"></i>
-              Tidak ada data yang sesuai dengan pencarian.
-            </td>
-          </tr>`;
-        gridEl.innerHTML = `
-          <div class="empty-panel w-100" style="grid-column: 1 / -1;">
-            <i class="bi bi-search fs-3 d-block mb-2"></i>
-            Tidak ada data yang sesuai dengan pencarian.
-          </div>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-5 text-muted">Tidak ada data yang cocok.</td></tr>`;
+        gridEl.innerHTML = `<div class="text-center py-5 text-muted" style="grid-column: 1 / -1;">Tidak ada data yang cocok.</div>`;
         return;
       }
 
@@ -1014,169 +1240,291 @@
         const foto = props.Foto || "";
         const nama = props.Nama_Tempa || "Tanpa Nama";
         const alamat = props.Alamat || "-";
+        const kec = props.kecamatan || "-";
+        const tingkat = props.tingkat_rawan || "Sedang";
 
-        // Table Row
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td class="fw-semibold text-muted">${idx + 1}</td>
           <td class="fw-bold text-dark">${escapeHtml(nama)}</td>
-          <td><span class="coord-pill"><i class="bi bi-geo-alt text-danger"></i> ${lon}, ${lat}</span></td>
-          <td style="max-width: 320px;">${escapeHtml(alamat)}</td>
-          <td>
-            ${
-              foto
-                ? `<button type="button" class="thumb-btn" title="Perbesar foto">
-                    <img src="${escapeHtml(foto)}" alt="${escapeHtml(nama)}" loading="lazy">
-                  </button>`
-                : `<span class="badge bg-light text-secondary">Tidak ada</span>`
-            }
-          </td>
+          <td><span class="sev-badge sev-${escapeHtml(tingkat)}">${escapeHtml(tingkat)}</span></td>
+          <td>${escapeHtml(kec)}</td>
+          <td><span class="coord-pill">${lon}, ${lat}</span></td>
+          <td style="max-width: 260px;">${escapeHtml(alamat)}</td>
+          <td>${foto ? `<button type="button" class="thumb-btn"><img src="${escapeHtml(foto)}" alt="${escapeHtml(nama)}" loading="lazy"></button>` : `<span class="badge bg-light text-secondary">-</span>`}</td>
           <td class="text-end">
             <div class="action-group">
-              <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-icon map-link" title="Buka di Google Maps">
-                <i class="bi bi-map"></i>
-              </a>
-              <button type="button" class="btn-icon edit" title="Edit data">
-                <i class="bi bi-pencil-fill"></i>
-              </button>
-              <button type="button" class="btn-icon delete" title="Hapus data">
-                <i class="bi bi-trash-fill"></i>
-              </button>
+              <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-icon map-link" title="Google Maps"><i class="bi bi-map"></i></a>
+              <button type="button" class="btn-icon edit" title="Edit"><i class="bi bi-pencil-fill"></i></button>
+              <button type="button" class="btn-icon delete" title="Hapus"><i class="bi bi-trash-fill"></i></button>
             </div>
           </td>
         `;
-
-        const thumb = tr.querySelector(".thumb-btn");
-        if (thumb) thumb.addEventListener("click", () => openImageModal(foto, nama));
+        tr.querySelector(".thumb-btn")?.addEventListener("click", () => openImageModal(foto, nama));
         tr.querySelector(".edit").addEventListener("click", () => openEditModal(item));
         tr.querySelector(".delete").addEventListener("click", () => openDeleteModal(item));
         tbody.appendChild(tr);
 
-        // Card Item
         const card = document.createElement("div");
         card.className = "loc-card";
         card.innerHTML = `
-          <div class="loc-card-img">
-            ${
-              foto
-                ? `<img src="${escapeHtml(foto)}" alt="${escapeHtml(nama)}" loading="lazy">`
-                : `<div class="d-flex h-100 align-items-center justify-content-center text-muted"><i class="bi bi-image fs-2"></i></div>`
-            }
-          </div>
+          <div class="loc-card-img">${foto ? `<img src="${escapeHtml(foto)}" alt="${escapeHtml(nama)}" loading="lazy">` : `<div class="d-flex h-100 align-items-center justify-content-center text-muted"><i class="bi bi-image fs-2"></i></div>`}</div>
           <div class="loc-card-body">
-            <h5 class="loc-card-title">${escapeHtml(nama)}</h5>
-            <p class="loc-card-addr">${escapeHtml(alamat)}</p>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+              <h5 class="loc-card-title mb-0">${escapeHtml(nama)}</h5>
+              <span class="sev-badge sev-${escapeHtml(tingkat)}">${escapeHtml(tingkat)}</span>
+            </div>
+            <p class="loc-card-addr">${escapeHtml(alamat)} (${escapeHtml(kec)})</p>
             <div class="loc-card-footer">
               <span class="coord-pill">${lon}, ${lat}</span>
               <div class="action-group">
-                <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-icon map-link" title="Google Maps">
-                  <i class="bi bi-map"></i>
-                </a>
-                <button type="button" class="btn-icon edit" title="Edit">
-                  <i class="bi bi-pencil-fill"></i>
-                </button>
-                <button type="button" class="btn-icon delete" title="Hapus">
-                  <i class="bi bi-trash-fill"></i>
-                </button>
+                <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-icon map-link"><i class="bi bi-map"></i></a>
+                <button type="button" class="btn-icon edit"><i class="bi bi-pencil-fill"></i></button>
+                <button type="button" class="btn-icon delete"><i class="bi bi-trash-fill"></i></button>
               </div>
             </div>
           </div>
         `;
-        if (foto) {
-          card.querySelector(".loc-card-img").addEventListener("click", () => openImageModal(foto, nama));
-        }
+        if (foto) card.querySelector(".loc-card-img").addEventListener("click", () => openImageModal(foto, nama));
         card.querySelector(".edit").addEventListener("click", () => openEditModal(item));
         card.querySelector(".delete").addEventListener("click", () => openDeleteModal(item));
         gridEl.appendChild(card);
       });
     }
 
-    function loadLocations() {
-      const refreshIcon = document.querySelector("#btnRefresh i");
-      refreshIcon.classList.add("spin");
+    function renderProposals() {
+      const tbody = document.getElementById("proposals-table-body");
+      tbody.innerHTML = "";
 
-      fetch("./get_data.php")
-        .then((res) => res.json())
-        .then((data) => {
-          allLocations = data.features || [];
-          renderLocations();
+      if (allProposals.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-5 text-muted">Belum ada usulan dari masyarakat.</td></tr>`;
+        return;
+      }
+
+      allProposals.forEach((p, idx) => {
+        const statusBadge = p.status === "approved" ?
+          `<span class="badge bg-success">Disetujui</span>` :
+          p.status === "rejected" ?
+          `<span class="badge bg-secondary">Ditolak</span>` :
+          `<span class="badge bg-warning text-dark">Pending</span>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="text-muted fw-semibold">${idx + 1}</td>
+          <td>
+            <div class="fw-bold text-dark">${escapeHtml(p.Nama_Tempa)}</div>
+            <small class="text-muted"><i class="bi bi-person me-1"></i>${escapeHtml(p.nama_pengusul)} • ${escapeHtml(p.kecamatan)}</small>
+          </td>
+          <td><span class="sev-badge sev-${escapeHtml(p.tingkat_rawan)}">${escapeHtml(p.tingkat_rawan)}</span></td>
+          <td><span class="coord-pill">${Number(p.X).toFixed(5)}, ${Number(p.Y).toFixed(5)}</span></td>
+          <td style="max-width: 260px;">
+            <div>${escapeHtml(p.Alamat)}</div>
+            ${p.keterangan ? `<small class="text-muted fst-italic">"${escapeHtml(p.keterangan)}"</small>` : ""}
+          </td>
+          <td>${p.Foto ? `<button type="button" class="thumb-btn"><img src="${escapeHtml(p.Foto)}" alt="Foto Usulan"></button>` : `-`}</td>
+          <td>${statusBadge}</td>
+          <td class="text-end">
+            <div class="action-group">
+              ${p.status === "pending" ? `
+                <button type="button" class="btn btn-sm btn-success rounded-3 px-2 btn-approve" title="Setujui & tampilkan di peta"><i class="bi bi-check-lg"></i> Terima</button>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-3 px-2 btn-reject" title="Tolak"><i class="bi bi-x-lg"></i></button>
+              ` : ""}
+              <button type="button" class="btn-icon delete btn-del-prop" title="Hapus usulan"><i class="bi bi-trash-fill"></i></button>
+            </div>
+          </td>
+        `;
+
+        tr.querySelector(".thumb-btn")?.addEventListener("click", () => openImageModal(p.Foto, p.Nama_Tempa));
+        tr.querySelector(".btn-approve")?.addEventListener("click", () => handleProposalAction(p.id, "approve"));
+        tr.querySelector(".btn-reject")?.addEventListener("click", () => handleProposalAction(p.id, "reject"));
+        tr.querySelector(".btn-del-prop")?.addEventListener("click", () => deleteProposal(p.id));
+        tbody.appendChild(tr);
+      });
+    }
+
+    function handleProposalAction(id, action) {
+      fetch("./usulan.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            id,
+            action
+          }),
         })
-        .catch(() => {
-          showToast("Gagal memuat data dari server", "error");
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            showToast(data.message);
+            loadLocations();
+            loadProposals();
+          } else {
+            showToast(data.error || "Gagal memproses usulan", "error");
+          }
         })
-        .finally(() => {
-          refreshIcon.classList.remove("spin");
+        .catch(() => showToast("Terjadi kesalahan jaringan", "error"));
+    }
+
+    function deleteProposal(id) {
+      fetch(`./usulan.php?id=${encodeURIComponent(id)}`, {
+          method: "DELETE"
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            showToast("Usulan dihapus");
+            loadProposals();
+          }
         });
     }
 
-    // Search & Clear
+    function loadLocations() {
+      fetch("./get_data.php")
+        .then(r => r.json())
+        .then(data => {
+          allLocations = data.features || [];
+          renderLocations();
+          updateStatsAndCharts();
+        })
+        .catch(() => showToast("Gagal memuat data lokasi", "error"));
+    }
+
+    function loadProposals() {
+      fetch("./usulan.php")
+        .then(r => r.json())
+        .then(data => {
+          allProposals = data.items || [];
+          renderProposals();
+          updateStatsAndCharts();
+        })
+        .catch(() => {});
+    }
+
+    // Export CSV & GeoJSON
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      const headers = ["id", "Nama_Tempa", "tingkat_rawan", "kecamatan", "X", "Y", "Alamat", "Foto"];
+      const rows = allLocations.map(item => [
+        item.properties.id,
+        `"${(item.properties.Nama_Tempa || "").replace(/"/g, '""')}"`,
+        item.properties.tingkat_rawan || "Sedang",
+        `"${(item.properties.kecamatan || "-").replace(/"/g, '""')}"`,
+        item.geometry.coordinates[0],
+        item.geometry.coordinates[1],
+        `"${(item.properties.Alamat || "").replace(/"/g, '""')}"`,
+        item.properties.Foto || ""
+      ].join(","));
+      const blob = new Blob([
+        [headers.join(","), ...rows].join("\n")
+      ], {
+        type: "text/csv;charset=utf-8;"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "titik_rawan_pekanbaru.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnExportGeoJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({
+        type: "FeatureCollection",
+        features: allLocations
+      }, null, 2)], {
+        type: "application/geo+json"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "titik_rawan_pekanbaru.geojson";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Tabs
+    document.querySelectorAll(".kelola-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".kelola-tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("tabLocations").classList.toggle("d-none", tab !== "locations");
+        document.getElementById("tabProposals").classList.toggle("d-none", tab !== "proposals");
+      });
+    });
+
+    // Search & View Switcher
     const searchInput = document.getElementById("searchInput");
     const clearSearch = document.getElementById("clearSearch");
-
     searchInput.addEventListener("input", () => {
       clearSearch.classList.toggle("d-none", searchInput.value.length === 0);
       renderLocations();
     });
-
     clearSearch.addEventListener("click", () => {
       searchInput.value = "";
       clearSearch.classList.add("d-none");
       renderLocations();
-      searchInput.focus();
     });
+    document.getElementById("severityFilter").addEventListener("change", renderLocations);
+    document.getElementById("btnRefreshProposals").addEventListener("click", loadProposals);
 
-    // View Switcher (Table / Grid)
     document.querySelectorAll(".view-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentView = btn.dataset.view;
-        document.querySelectorAll(".view-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById("tableView").classList.toggle("d-none", currentView !== "table");
         document.getElementById("gridView").classList.toggle("d-none", currentView !== "grid");
       });
     });
 
-    document.getElementById("btnRefresh").addEventListener("click", loadLocations);
-
-    // Live Image Previews
-    document.getElementById("foto").addEventListener("change", function () {
-      const wrap = document.getElementById("addPreviewWrap");
-      const img = document.getElementById("addPreviewImg");
-      if (this.files[0]) {
-        img.src = URL.createObjectURL(this.files[0]);
-        wrap.classList.remove("d-none");
-      } else {
-        wrap.classList.add("d-none");
-      }
+    // Add Modal + Mini Picker
+    document.getElementById("btnOpenAddModal").addEventListener("click", () => {
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalTambah")).show();
+      const res = initLeafletPicker("addMiniMap", addPickerMap, addPickerMarker, 0.5094, 101.4454, (x, y) => {
+        document.getElementById("X").value = x;
+        document.getElementById("Y").value = y;
+        reverseGeocode(y, x, document.getElementById("alamat"), document.getElementById("kecamatan"));
+      });
+      addPickerMap = res.mapRef;
+      addPickerMarker = res.markerRef;
     });
 
-    document.getElementById("editFoto").addEventListener("change", function () {
+    document.getElementById("foto").addEventListener("change", function() {
+      const wrap = document.getElementById("addPreviewWrap");
+      if (this.files[0]) {
+        document.getElementById("addPreviewImg").src = URL.createObjectURL(this.files[0]);
+        wrap.classList.remove("d-none");
+      } else wrap.classList.add("d-none");
+    });
+
+    document.getElementById("editFoto").addEventListener("change", function() {
       if (this.files[0]) {
         document.getElementById("currentImage").src = URL.createObjectURL(this.files[0]);
         document.getElementById("editPreviewWrap").classList.remove("d-none");
       }
     });
 
-    // Add Form Submit
-    document.getElementById("formTambahTitik").addEventListener("submit", function (event) {
+    document.getElementById("formTambahTitik").addEventListener("submit", function(event) {
       event.preventDefault();
-      const submitBtn = document.getElementById("btnSubmitAdd");
-      submitBtn.disabled = true;
+      const btn = document.getElementById("btnSubmitAdd");
+      btn.disabled = true;
 
-      const formData = new FormData();
-      formData.append("Nama_Tempa", document.getElementById("Nama_Tempa").value);
-      formData.append("X", document.getElementById("X").value);
-      formData.append("Y", document.getElementById("Y").value);
-      formData.append("alamat", document.getElementById("alamat").value);
-      formData.append("kecamatan", document.getElementById("kecamatan").value || "-");
-      formData.append("foto", document.getElementById("foto").files[0]);
+      const fd = new FormData();
+      fd.append("Nama_Tempa", document.getElementById("Nama_Tempa").value);
+      fd.append("X", document.getElementById("X").value);
+      fd.append("Y", document.getElementById("Y").value);
+      fd.append("alamat", document.getElementById("alamat").value);
+      fd.append("kecamatan", document.getElementById("kecamatan").value || "-");
+      fd.append("tingkat_rawan", document.getElementById("tingkat_rawan").value);
+      if (document.getElementById("foto").files[0]) fd.append("foto", document.getElementById("foto").files[0]);
 
       fetch("./get_data.php", {
-        method: "POST",
-        body: formData,
-      })
-        .then((res) => res.json())
-        .then((data) => {
+          method: "POST",
+          body: fd
+        })
+        .then(r => r.json())
+        .then(data => {
           if (data.success) {
             bootstrap.Modal.getOrCreateInstance(document.getElementById("modalTambah")).hide();
             this.reset();
@@ -1189,12 +1537,14 @@
         })
         .catch(() => showToast("Terjadi kesalahan saat menyimpan", "error"))
         .finally(() => {
-          submitBtn.disabled = false;
+          btn.disabled = false;
         });
     });
 
-    // Initial load
-    document.addEventListener("DOMContentLoaded", loadLocations);
+    document.addEventListener("DOMContentLoaded", () => {
+      loadLocations();
+      loadProposals();
+    });
   </script>
 </body>
 

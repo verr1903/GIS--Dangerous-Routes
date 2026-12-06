@@ -22,7 +22,7 @@
     </script>
 
     <!-- Favicons -->
-    <link href="assets/img/favicon.png" rel="icon">
+    <link href="assets/img/favicon.svg" rel="icon" type="image/svg+xml">
     <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
 
     <!-- Fonts -->
@@ -42,6 +42,7 @@
     <!-- Main CSS File -->
     <link href="assets/css/main.css" rel="stylesheet">
 
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         /* ====== Tambahan khusus halaman ini (prefix dr-) ====== */
         :root {
@@ -228,6 +229,9 @@
                 </p>
                 <div class="dr-cta" data-aos="fade-up" data-aos-delay="300">
                     <a href="peta.html" class="dr-btn dr-btn-primary"><i class="bi bi-geo-alt-fill"></i> Lihat Peta</a>
+                    <button type="button" class="dr-btn dr-btn-ghost btn-open-usulan" style="background: rgba(255,255,255,0.08); cursor: pointer;">
+                        <i class="bi bi-plus-circle-fill"></i> Usulkan Titik Rawan
+                    </button>
                     <a href="#about" class="dr-btn dr-btn-ghost"><i class="bi bi-info-circle"></i> Pelajari Lebih Lanjut</a>
                 </div>
                 <a href="#about" class="dr-scroll-hint" aria-label="Gulir ke bawah"><i class="bi bi-chevron-double-down"></i></a>
@@ -254,6 +258,30 @@
             </div>
 
         </section><!-- /Hero Section -->
+
+        <!-- Live Statistics Strip -->
+        <section class="py-4" style="background: #0e1b4d; color: #fff; border-top: 1px solid rgba(255,255,255,0.08);">
+            <div class="container">
+                <div class="row g-3 text-center">
+                    <div class="col-6 col-md-3">
+                        <div class="fw-bold fs-2" style="font-family: 'Raleway', sans-serif;" id="idx-stat-total">30</div>
+                        <div class="small text-white-50">Titik Rawan Terdata</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="fw-bold fs-2 text-danger" style="font-family: 'Raleway', sans-serif;" id="idx-stat-high">-</div>
+                        <div class="small text-white-50">Kerawanan Tinggi</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="fw-bold fs-2" style="font-family: 'Raleway', sans-serif;" id="idx-stat-kec">-</div>
+                        <div class="small text-white-50">Kecamatan Terpantau</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="fw-bold fs-2 text-success" style="font-family: 'Raleway', sans-serif;" id="idx-stat-photo">-</div>
+                        <div class="small text-white-50">Dokumentasi Foto</div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <!-- Fitur -->
         <section id="about" class="dr-section">
@@ -379,8 +407,13 @@
             <div class="container" data-aos="zoom-in">
                 <div class="dr-banner">
                     <h2>Siap menjelajahi peta?</h2>
-                    <p>Lihat sendiri titik-titik rawan kecelakaan di Pekanbaru dan berkendaralah dengan lebih waspada.</p>
-                    <a href="peta.html" class="dr-btn dr-btn-primary"><i class="bi bi-geo-alt-fill"></i> Buka Peta Sekarang</a>
+                    <p>Lihat sendiri titik-titik rawan kecelakaan di Pekanbaru atau laporkan lokasi rawan baru untuk ditinjau admin.</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-3">
+                        <a href="peta.html" class="dr-btn dr-btn-primary"><i class="bi bi-geo-alt-fill"></i> Buka Peta Sekarang</a>
+                        <button type="button" class="dr-btn dr-btn-ghost btn-open-usulan" style="cursor: pointer;">
+                            <i class="bi bi-plus-circle-fill"></i> Usulkan Titik Rawan
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -504,6 +537,216 @@
                     if (s) io.observe(s);
                 });
             }
+        })();
+    </script>
+    <!-- Modal Usulkan Titik Rawan (dari Beranda) -->
+    <div class="modal fade" id="modalUsulanIndex" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
+                <div class="modal-header text-white border-0" style="background: #0e1b4d;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-geo-alt-fill text-danger me-2"></i>Usulkan Titik Rawan Kecelakaan
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 text-dark">
+                    <p class="text-muted small mb-3">
+                        Laporkan lokasi jalan yang rawan kecelakaan di Kota Pekanbaru. Usulan Anda akan diverifikasi oleh admin sebelum tampil di peta.
+                    </p>
+                    <form id="formUsulanIndex" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Nama Lokasi / Simpang *</label>
+                                    <input type="text" class="form-control form-control-sm" id="idxUsulanNama" placeholder="Contoh: Simpang 4 Panam" required>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Nama Pengusul</label>
+                                        <input type="text" class="form-control form-control-sm" id="idxUsulanPengusul" placeholder="Nama Anda">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Tingkat Rawan</label>
+                                        <select class="form-select form-select-sm" id="idxUsulanTingkat">
+                                            <option value="Tinggi">Tinggi</option>
+                                            <option value="Sedang" selected>Sedang</option>
+                                            <option value="Rendah">Rendah</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Kecamatan</label>
+                                    <input type="text" class="form-control form-control-sm" id="idxUsulanKecamatan" placeholder="Contoh: Tampan">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Alamat Lengkap *</label>
+                                    <textarea class="form-control form-control-sm" id="idxUsulanAlamat" rows="2" placeholder="Nama jalan / patokan lokasi" required></textarea>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Keterangan Tambahan</label>
+                                    <textarea class="form-control form-control-sm" id="idxUsulanKeterangan" rows="2" placeholder="Penyebab sering terjadi kecelakaan, dll."></textarea>
+                                </div>
+                                <div>
+                                    <label class="form-label small fw-semibold">Foto Lokasi (Opsional)</label>
+                                    <input type="file" class="form-control form-control-sm" id="idxUsulanFoto" accept="image/*">
+                                </div>
+                            </div>
+                            <div class="col-md-6 d-flex flex-column">
+                                <label class="form-label small fw-semibold">Klik pada Peta untuk Menentukan Titik *</label>
+                                <div id="idxPickerMap" style="width: 100%; min-height: 240px; flex: 1; border-radius: 12px; border: 1px solid #dee2e6; z-index: 1;"></div>
+                                <div class="row g-2 mt-2">
+                                    <div class="col-6">
+                                        <input type="text" class="form-control form-control-sm bg-light" id="idxUsulanX" placeholder="Longitude (X)" readonly required>
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="text" class="form-control form-control-sm bg-light" id="idxUsulanY" placeholder="Latitude (Y)" readonly required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                    <button type="button" class="btn btn-light btn-sm px-3" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" form="formUsulanIndex" id="btnIdxSubmitUsulan" class="btn btn-danger btn-sm px-4 fw-semibold">
+                        <i class="bi bi-send-fill me-1"></i> Kirim Usulan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+        <div id="indexToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body fw-semibold" id="indexToastMsg"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (function () {
+            // Load live statistics from get_data.php
+            fetch("./get_data.php")
+                .then((r) => (r.ok ? r.json() : null))
+                .then((data) => {
+                    if (!data || !Array.isArray(data.features)) return;
+                    const feats = data.features;
+                    const highCount = feats.filter((f) => f.properties?.tingkat_rawan === "Tinggi").length;
+                    const kecSet = new Set(feats.map((f) => f.properties?.kecamatan).filter((k) => k && k !== "-"));
+                    const photoCount = feats.filter((f) => Boolean(f.properties?.Foto)).length;
+
+                    const setVal = (id, val) => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = String(val);
+                    };
+                    setVal("idx-stat-total", feats.length);
+                    setVal("idx-stat-high", highCount);
+                    setVal("idx-stat-kec", kecSet.size);
+                    setVal("idx-stat-photo", photoCount);
+                })
+                .catch(() => {});
+
+            let idxMap = null;
+            let idxMarker = null;
+
+            function showIdxToast(msg, type = "success") {
+                const el = document.getElementById("indexToast");
+                const body = document.getElementById("indexToastMsg");
+                if (!el || !body || !window.bootstrap) return;
+                el.className = `toast align-items-center text-white border-0 bg-${type === "error" ? "danger" : "success"}`;
+                body.textContent = msg;
+                window.bootstrap.Toast.getOrCreateInstance(el, { delay: 3200 }).show();
+            }
+
+            function reverseGeocode(lat, lon, alamatEl, kecEl) {
+                if (!alamatEl) return;
+                const prevPh = alamatEl.placeholder;
+                alamatEl.placeholder = "Mengambil alamat otomatis...";
+                fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=id`)
+                    .then((r) => (r.ok ? r.json() : null))
+                    .then((data) => {
+                        if (!data) return;
+                        if (data.display_name) alamatEl.value = data.display_name;
+                        const addr = data.address || {};
+                        const kec = addr.city_district || addr.suburb || addr.municipality || addr.town || "";
+                        if (kec && kecEl) {
+                            kecEl.value = kec.replace(/^(Kecamatan|Kec\.?)\s+/i, "").trim();
+                        }
+                    })
+                    .catch(() => {})
+                    .finally(() => { alamatEl.placeholder = prevPh; });
+            }
+
+            function initIdxPicker() {
+                if (!idxMap) {
+                    idxMap = L.map("idxPickerMap").setView([0.5094, 101.4454], 13);
+                    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                        attribution: "© OSM"
+                    }).addTo(idxMap);
+                    idxMap.on("click", function (e) {
+                        const { lat, lng } = e.latlng;
+                        if (!idxMarker) idxMarker = L.marker([lat, lng]).addTo(idxMap);
+                        else idxMarker.setLatLng([lat, lng]);
+                        document.getElementById("idxUsulanX").value = lng.toFixed(6);
+                        document.getElementById("idxUsulanY").value = lat.toFixed(6);
+                        reverseGeocode(lat, lng, document.getElementById("idxUsulanAlamat"), document.getElementById("idxUsulanKecamatan"));
+                    });
+                }
+                setTimeout(() => idxMap.invalidateSize(), 250);
+            }
+
+            document.querySelectorAll(".btn-open-usulan").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    window.bootstrap.Modal.getOrCreateInstance(document.getElementById("modalUsulanIndex")).show();
+                    setTimeout(initIdxPicker, 200);
+                });
+            });
+
+            document.getElementById("formUsulanIndex")?.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const xVal = document.getElementById("idxUsulanX").value;
+                const yVal = document.getElementById("idxUsulanY").value;
+                if (!xVal || !yVal) {
+                    showIdxToast("Silakan klik pada peta untuk memilih titik koordinat!", "error");
+                    return;
+                }
+
+                const btn = document.getElementById("btnIdxSubmitUsulan");
+                btn.disabled = true;
+
+                const fd = new FormData();
+                fd.append("Nama_Tempa", document.getElementById("idxUsulanNama").value);
+                fd.append("nama_pengusul", document.getElementById("idxUsulanPengusul").value || "Masyarakat");
+                fd.append("tingkat_rawan", document.getElementById("idxUsulanTingkat").value);
+                fd.append("kecamatan", document.getElementById("idxUsulanKecamatan").value || "-");
+                fd.append("Alamat", document.getElementById("idxUsulanAlamat").value);
+                fd.append("keterangan", document.getElementById("idxUsulanKeterangan").value);
+                fd.append("X", xVal);
+                fd.append("Y", yVal);
+                const foto = document.getElementById("idxUsulanFoto").files[0];
+                if (foto) fd.append("foto", foto);
+
+                fetch("./usulan.php", { method: "POST", body: fd })
+                    .then((res) => res.json())
+                    .then((data) => {
+                        if (data.success) {
+                            window.bootstrap.Modal.getOrCreateInstance(document.getElementById("modalUsulanIndex")).hide();
+                            e.target.reset();
+                            if (idxMarker && idxMap) {
+                                idxMap.removeLayer(idxMarker);
+                                idxMarker = null;
+                            }
+                            showIdxToast(data.message || "Usulan berhasil dikirim!");
+                        } else {
+                            showIdxToast(data.error || "Gagal mengirim usulan.", "error");
+                        }
+                    })
+                    .catch(() => showIdxToast("Terjadi kesalahan saat mengirim usulan.", "error"))
+                    .finally(() => { btn.disabled = false; });
+            });
         })();
     </script>
 </body>
